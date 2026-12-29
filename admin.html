@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pimpinan & Admin | E-Presensi SMA Negeri 2 Kampar</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #0b1110;
+      --card: #131d1b;
+      --card-2: #0d1614;
+      --border: #1f332e;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --text: #ecfdf5;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .login-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.25));
+    }
+    .login-card h1 { font-size: 1.2rem; margin: 0; color: var(--primary); }
+    .login-card p { font-size: 0.85rem; color: var(--muted); margin: 4px 0 20px; }
+    .form-group { text-align: left; margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #042f2e; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { background: rgba(16, 185, 129, 0.1); border-color: var(--primary); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      text-align: left;
+      display: none;
+    }
+    .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid #dc2626; color: #fca5a5; }
+    .alert-info { background: rgba(16, 185, 129, 0.12); border: 1px solid #059669; color: #a7f3d0; }
+
+    /* ================= DASHBOARD ================= */
+    #dashboardScreen { display: none; }
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; object-fit: contain; }
+    .brand h2 { font-size: 1rem; margin: 0; color: var(--primary); }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+    .user-area { display: flex; align-items: center; gap: 12px; }
+    .user-meta { text-align: right; font-size: 0.82rem; }
+    .user-meta strong { display: block; color: var(--text); }
+    .user-meta span { color: var(--muted); font-size: 0.75rem; }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: var(--primary);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .control-item { min-width: 160px; flex: 0 0 auto; }
+    .control-item.grow { flex: 1 1 200px; }
+    .control-item label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-card .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-card .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .stat-card.warn .stat-val { color: var(--warn); }
+    .stat-card.danger .stat-val { color: #f87171; }
+    .stat-card.info .stat-val { color: var(--info); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 720px;
+    }
+    thead th {
+      background: #065f46;
+      color: #ffffff;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(31, 51, 46, 0.7);
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) { background: rgba(13, 22, 20, 0.55); }
+    tfoot td {
+      background: rgba(16, 185, 129, 0.14);
+      font-weight: 700;
+      padding: 10px 8px;
+      border-top: 2px solid var(--primary);
+    }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-err { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .foto-link {
+      color: #34d399;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .foto-link:hover { text-decoration: underline; }
+    .meta-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .empty-row { text-align: center; padding: 28px !important; color: var(--muted); }
+
+    /* Elemen khusus CETAK PDF (disembunyikan di layar) */
+    .print-header, .print-footer { display: none; }
+
+    /* ================= STYLE CETAK PDF RESMI ================= */
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      #loginScreen, .topbar, .tabs, .controls, .no-print, .alert { display: none !important; }
+      #dashboardScreen { display: block !important; }
+      .main { max-width: 100%; padding: 0; margin: 0; }
+      .panel {
+        border: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .tab-content { display: none !important; }
+      .tab-content.printing { display: block !important; }
+
+      .print-header {
+        display: flex !important;
+        align-items: center;
+        border-bottom: 3px double #000000;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        gap: 14px;
+      }
+      .print-header img { width: 68px; height: 68px; object-fit: contain; }
+      .print-header-text { flex: 1; text-align: center; line-height: 1.3; }
+      .print-header-text .instansi { font-size: 11pt; font-weight: 600; text-transform: uppercase; }
+      .print-header-text .sekolah { font-size: 15pt; font-weight: 800; letter-spacing: 0.4px; }
+      .print-header-text .alamat { font-size: 8.5pt; color: #333; }
+
+      .print-title {
+        text-align: center;
+        margin: 8px 0 12px;
+      }
+      .print-title h3 { margin: 0; font-size: 12pt; text-transform: uppercase; color: #000; }
+      .print-title p { margin: 2px 0 0; font-size: 9.5pt; color: #222; }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .stat-card {
+        background: #f8fafc !important;
+        border: 1px solid #999 !important;
+        padding: 6px 8px !important;
+        color: #000 !important;
+      }
+      .stat-card .stat-label { color: #333 !important; font-size: 7.5pt !important; }
+      .stat-card .stat-val { color: #000 !important; font-size: 11pt !important; }
+
+      .table-wrap { border: none !important; overflow: visible !important; }
+      table {
+        min-width: 100% !important;
+        font-size: 8.5pt !important;
+        color: #000 !important;
+      }
+      thead th {
+        background: #e5e7eb !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        padding: 6px 5px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      tbody td, tfoot td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        background: #ffffff !important;
+        padding: 5px !important;
+      }
+      tfoot td { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge {
+        background: transparent !important;
+        color: #000 !important;
+        padding: 0 !important;
+        font-weight: 600;
+      }
+      .foto-link { color: #000 !important; font-size: 7.5pt !important; }
+      .meta-note { color: #333 !important; font-size: 8pt !important; }
+
+      .print-footer {
+        display: flex !important;
+        justify-content: space-between;
+        margin-top: 26px;
+        font-size: 9.5pt;
+        page-break-inside: avoid;
+      }
+      .ttd-box { width: 42%; text-align: center; }
+      .ttd-space { height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HALAMAN LOGIN ================= -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <img src="logo.png" alt="Logo SMA Negeri 2 Kampar" class="login-logo" onerror="this.style.display='none'" />
+      <h1>PORTAL PIMPINAN & ADMIN</h1>
+      <p>Rekap E-Presensi Internal • SMA Negeri 2 Kampar</p>
+
+      <form id="loginForm" onsubmit="prosesLogin(event)">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Contoh: kepsek" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password / PIN</label>
+          <input type="password" id="password" placeholder="••••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnLogin" style="width:100%; padding:12px;">
+          Masuk ke Dashboard Rekap
+        </button>
+      </form>
+
+      <div id="loginAlert" class="alert alert-error"></div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD UTAMA ================= -->
+  <div id="dashboardScreen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+          <div>
+            <h2>REKAP E-PRESENSI INTERNAL</h2>
+            <span>SMA Negeri 2 Kampar • Akses Khusus Pimpinan & Admin</span>
+          </div>
+        </div>
+        <div class="user-area">
+          <div class="user-meta">
+            <strong id="userNama">-</strong>
+            <span id="userJabatan">-</span>
+          </div>
+          <button type="button" class="btn btn-danger" onclick="prosesLogout()">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabBtnHarian" onclick="pindahTab('harian')">
+          📅 Rekap Harian
+        </button>
+        <button type="button" class="tab-btn" id="tabBtnBulanan" onclick="pindahTab('bulanan')">
+          📊 Rekap Bulanan
+        </button>
+      </div>
+
+      <!-- ============== TAB REKAP HARIAN ============== -->
+      <section class="panel tab-content" id="tabHarian">
+        <div class="print-header">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+          <div class="print-header-text">
+            <div class="instansi">Pemerintah Provinsi Riau • Dinas Pendidikan</div>
+            <div class="sekolah">SMA NEGERI 2 KAMPAR</div>
+            <div class="alamat">Jl. Rumbio - Kebun Durian Km. 01, Kec. Kampar, Kab. Kampar • NPSN: 10400348</div>
+          </div>
+        </div>
+        <div class="print-header" style="display:none; border:none; padding:0; margin:0;" id="printTitleHarianWrap"></div>
+
+        <div class="controls">
+          <div class="control-item">
+            <label for="inputTanggal">Pilih Tanggal</label>
+            <input type="date" id="inputTanggal" />
+          </div>
+          <div class="control-item grow">
+            <label for="cariHarian">Cari Nama / NIP / Status</label>
+            <input type="text" id="cariHarian" placeholder="Ketik untuk memfilter..." oninput="renderTabelHarian()" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btnMuatHarian" onclick="muatRekapHarian()">
+            ↻ Tampilkan Data
+          </button>
+          <button type="button" class="btn btn-outline" onclick="cetakPDF('harian')">
+            🖨️ Cetak / Simpan PDF
+          </button>
+        </div>
+
+        <div id="alertHarian" class="alert alert-error"></div>
+
+        <div class="print-title" id="judulCetakHarian" style="display:none;">
+          <h3>REKAPITULASI PRESENSI HARIAN PEGAWAI</h3>
+          <p id="subJudulCetakHarian">Tanggal: -</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Pegawai</div>
+            <div class="stat-val" id="hTotal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Hadir</div>
+            <div class="stat-val" id="hHadir">0</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-label">Dinas / Izin / Sakit</div>
+            <div class="stat-val" id="hDinasIzin">0</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Belum Absen</div>
+            <div class="stat-val" id="hBelum">0</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-label">Sudah Pulang</div>
+            <div class="stat-val" id="hPulang">0</div>
+          </div>
+        </div>
+
+        <div class="meta-note">
+          <span id="metaTanggalHarian">Tanggal: -</span>
+          <span id="metaUpdateHarian">Diperbarui: -</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px;">No</th>
+                <th style="width:120px;">NIP / ID</th>
+                <th>Nama Pegawai</th>
+                <th>Jabatan</th>
+                <th style="width:110px;">Status</th>
+                <th style="width:82px;">Jam Masuk</th>
+                <th style="width:82px;" class="no-print">Foto Masuk</th>
+                <th style="width:82px;">Jam Pulang</th>
+                <th style="width:82px;" class="no-print">Foto Pulang</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHarian">
+              <tr><td colspan="9" class="empty-row">Pilih tanggal lalu klik "Tampilkan Data".</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-footer">
+          <div class="ttd-box">
+            <div>Mengetahui,</div>
+            <div>Kepala SMA Negeri 2 Kampar</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>____________________________</u></strong></div>
+            <div>NIP. </div>
+          </div>
+          <div class="ttd-box">
+            <div id="tglCetakHarian">Kampar, -</div>
+            <div>Kepala Tenaga Administrasi</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>Muhammad Tasbih</u></strong></div>
+            <div>NIP. </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== TAB REKAP BULANAN ============== -->
+      <section class="panel tab-content" id="tabBulanan" style="display:none;">
+        <div class="print-header">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+          <div class="print-header-text">
+            <div class="instansi">Pemerintah Provinsi Riau • Dinas Pendidikan</div>
+            <div class="sekolah">SMA NEGERI 2 KAMPAR</div>
+            <div class="alamat">Jl. Rumbio - Kebun Durian Km. 01, Kec. Kampar, Kab. Kampar • NPSN: 10400348</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control-item">
+            <label for="selectBulan">Bulan</label>
+            <select id="selectBulan">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="control-item" style="min-width:110px;">
+            <label for="selectTahun">Tahun</label>
+            <select id="selectTahun"></select>
+          </div>
+          <div class="control-item grow">
+            <label for="cariBulanan">Cari Nama / NIP</label>
+            <input type="text" id="cariBulanan" placeholder="Ketik untuk memfilter..." oninput="renderTabelBulanan()" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btnMuatBulanan" onclick="muatRekapBulanan()">
+            ↻ Tampilkan Data
+          </button>
+          <button type="button" class="btn btn-outline" onclick="cetakPDF('bulanan')">
+            🖨️ Cetak / Simpan PDF
+          </button>
+        </div>
+
+        <div id="alertBulanan" class="alert alert-error"></div>
+
+        <div class="print-title" id="judulCetakBulanan" style="display:none;">
+          <h3>REKAPITULASI PRESENSI BULANAN PEGAWAI</h3>
+          <p id="subJudulCetakBulanan">Bulan: -</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Pegawai</div>
+            <div class="stat-val" id="bPegawai">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Kehadiran (Hari)</div>
+            <div class="stat-val" id="bHadir">0</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-label">Terlambat (Hari)</div>
+            <div class="stat-val" id="bTelat">0</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-label">Dinas Luar (Hari)</div>
+            <div class="stat-val" id="bDinas">0</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Izin / Sakit (Hari)</div>
+            <div class="stat-val" id="bIzin">0</div>
+          </div>
+        </div>
+
+        <div class="meta-note">
+          <span id="metaBulan">Periode: -</span>
+          <span id="metaUpdateBulanan">Diperbarui: -</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px;">No</th>
+                <th style="width:120px;">NIP / ID</th>
+                <th>Nama Pegawai</th>
+                <th>Jabatan</th>
+                <th style="width:82px;">Total Hadir</th>
+                <th style="width:82px;">Tepat Waktu</th>
+                <th style="width:82px;">Terlambat</th>
+                <th style="width:82px;">Dinas Luar</th>
+                <th style="width:82px;">Izin / Sakit</th>
+                <th style="width:82px;">Total Pulang</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyBulanan">
+              <tr><td colspan="10" class="empty-row">Pilih bulan & tahun lalu klik "Tampilkan Data".</td></tr>
+            </tbody>
+            <tfoot id="tfootBulanan" style="display:none;">
+              <tr>
+                <td colspan="4" class="text-right">TOTAL KESELURUHAN</td>
+                <td class="text-center" id="ftHadir">0</td>
+                <td class="text-center" id="ftTepat">0</td>
+                <td class="text-center" id="ftTelat">0</td>
+                <td class="text-center" id="ftDinas">0</td>
+                <td class="text-center" id="ftIzin">0</td>
+                <td class="text-center" id="ftPulang">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="print-footer">
+          <div class="ttd-box">
+            <div>Mengetahui,</div>
+            <div>Kepala SMA Negeri 2 Kampar</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>____________________________</u></strong></div>
+            <div>NIP. </div>
+          </div>
+          <div class="ttd-box">
+            <div id="tglCetakBulanan">Kampar, -</div>
+            <div>Kepala Tenaga Administrasi</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>Muhammad Tasbih</u></strong></div>
+            <div>NIP. </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // URL Web App GAS SMA Negeri 2 Kampar (sama dengan index-v4_2.html)
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyUE4uYTMYnxjOYKQpw009TvCYVccuP35GlKRMdQhxXFArxt_SfX-SK-nAdNbAdXcb5iw/exec";
+
+    let sessionToken = sessionStorage.getItem("sman2kpr_admin_token") || "";
+    let sessionUser = null;
+    try {
+      sessionUser = JSON.parse(sessionStorage.getItem("sman2kpr_admin_user") || "null");
+    } catch (e) { sessionUser = null; }
+
+    let dataHarianCache = [];
+    let dataBulananCache = [];
+
+    function initDefaultDates() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+
+      document.getElementById("inputTanggal").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("selectBulan").value = String(now.getMonth() + 1);
+
+      const selTahun = document.getElementById("selectTahun");
+      selTahun.innerHTML = "";
+      for (let y = yyyy - 2; y <= yyyy + 1; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === yyyy) opt.selected = true;
+        selTahun.appendChild(opt);
+      }
+
+      const tglIndo = now.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("tglCetakHarian").textContent = `Kampar, ${tglIndo}`;
+      document.getElementById("tglCetakBulanan").textContent = `Kampar, ${tglIndo}`;
+    }
+
+    function tampilAlert(id, msg) {
+      const el = document.getElementById(id);
+      if (!msg) { el.style.display = "none"; return; }
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function callGAS(payload) {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function prosesLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const btn = document.getElementById("btnLogin");
+
+      tampilAlert("loginAlert", "");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        const result = await callGAS({ action: "adminLogin", username, password });
+        if (result.status === "success" && result.token) {
+          sessionToken = result.token;
+          sessionUser = result.user;
+          sessionStorage.setItem("sman2kpr_admin_token", sessionToken);
+          sessionStorage.setItem("sman2kpr_admin_user", JSON.stringify(sessionUser));
+          document.getElementById("password").value = "";
+          bukaDashboard();
+        } else {
+          tampilAlert("loginAlert", result.message || "Login gagal.");
+        }
+      } catch (err) {
+        tampilAlert("loginAlert", "Gagal terhubung ke server Apps Script. Periksa koneksi internet.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Dashboard Rekap";
+      }
+    }
+
+    async function prosesLogout() {
+      const tokenLama = sessionToken;
+      sessionToken = "";
+      sessionUser = null;
+      sessionStorage.removeItem("sman2kpr_admin_token");
+      sessionStorage.removeItem("sman2kpr_admin_user");
+
+      document.getElementById("dashboardScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+
+      if (tokenLama) {
+        try { await callGAS({ action: "adminLogout", token: tokenLama }); } catch (e) {}
+      }
+    }
+
+    function bukaDashboard() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("dashboardScreen").style.display = "block";
+      document.getElementById("userNama").textContent = sessionUser?.nama || "Pimpinan";
+      document.getElementById("userJabatan").textContent = sessionUser?.jabatan || "SMA Negeri 2 Kampar";
+      muatRekapHarian();
+      muatRekapBulanan();
+    }
+
+    function pindahTab(tab) {
+      const isHarian = tab === "harian";
+      document.getElementById("tabBtnHarian").classList.toggle("active", isHarian);
+      document.getElementById("tabBtnBulanan").classList.toggle("active", !isHarian);
+      document.getElementById("tabHarian").style.display = isHarian ? "block" : "none";
+      document.getElementById("tabBulanan").style.display = isHarian ? "none" : "block";
+    }
+
+    async function muatRekapHarian() {
+      const tanggal = document.getElementById("inputTanggal").value;
+      const btn = document.getElementById("btnMuatHarian");
+      tampilAlert("alertHarian", "");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      document.getElementById("tbodyHarian").innerHTML = '<tr><td colspan="9" class="empty-row">Memuat data rekap harian...</td></tr>';
+
+      try {
+        const res = await callGAS({ action: "getRekapHarian", token: sessionToken, tanggal });
+        if (res.status === "unauthorized") {
+          prosesLogout();
+          tampilAlert("loginAlert", res.message);
+          return;
+        }
+        if (res.status !== "success") {
+          tampilAlert("alertHarian", res.message || "Gagal memuat rekap harian.");
+          return;
+        }
+
+        dataHarianCache = res.rows || [];
+        document.getElementById("hTotal").textContent = res.summary.totalPegawai;
+        document.getElementById("hHadir").textContent = res.summary.hadir;
+        document.getElementById("hDinasIzin").textContent = res.summary.dinasIzin;
+        document.getElementById("hBelum").textContent = res.summary.belumAbsen;
+        document.getElementById("hPulang").textContent = res.summary.sudahPulang;
+        document.getElementById("metaTanggalHarian").textContent = `Tanggal: ${res.tanggal}`;
+        document.getElementById("metaUpdateHarian").textContent = `Diperbarui: ${res.updatedAt}`;
+        document.getElementById("subJudulCetakHarian").textContent = `Tanggal: ${res.tanggal}`;
+
+        renderTabelHarian();
+      } catch (err) {
+        tampilAlert("alertHarian", "Gagal terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Tampilkan Data";
+      }
+    }
+
+    function renderTabelHarian() {
+      const q = document.getElementById("cariHarian").value.trim().toLowerCase();
+      const tbody = document.getElementById("tbodyHarian");
+      const filtered = dataHarianCache.filter(r =>
+        !q ||
+        r.nama.toLowerCase().includes(q) ||
+        r.id.toLowerCase().includes(q) ||
+        r.status.toLowerCase().includes(q) ||
+        r.jabatan.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-row">Tidak ada data pegawai yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        let badgeCls = "badge-err";
+        const st = r.status.toLowerCase();
+        if (st.includes("hadir") || st.includes("tepat")) badgeCls = "badge-ok";
+        else if (st.includes("terlambat")) badgeCls = "badge-warn";
+        else if (st.includes("dinas") || st.includes("izin") || st.includes("sakit")) badgeCls = "badge-info";
+
+        const fotoMasukHtml = r.fotoMasuk && r.fotoMasuk !== "-"
+          ? `<a class="foto-link" href="${escapeHtml(r.fotoMasuk)}" target="_blank" rel="noopener">Lihat</a>`
+          : "-";
+        const fotoPulangHtml = r.fotoPulang && r.fotoPulang !== "-"
+          ? `<a class="foto-link" href="${escapeHtml(r.fotoPulang)}" target="_blank" rel="noopener">Lihat</a>`
+          : "-";
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-center">${escapeHtml(r.id)}</td>
+            <td>${escapeHtml(r.nama)}</td>
+            <td>${escapeHtml(r.jabatan)}</td>
+            <td class="text-center"><span class="badge ${badgeCls}">${escapeHtml(r.status)}</span></td>
+            <td class="text-center">${escapeHtml(r.jamMasuk)}</td>
+            <td class="text-center no-print">${fotoMasukHtml}</td>
+            <td class="text-center">${escapeHtml(r.jamPulang)}</td>
+            <td class="text-center no-print">${fotoPulangHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function muatRekapBulanan() {
+      const bulan = Number(document.getElementById("selectBulan").value);
+      const tahun = Number(document.getElementById("selectTahun").value);
+      const btn = document.getElementById("btnMuatBulanan");
+      tampilAlert("alertBulanan", "");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      document.getElementById("tbodyBulanan").innerHTML = '<tr><td colspan="10" class="empty-row">Memuat data rekap bulanan...</td></tr>';
+      document.getElementById("tfootBulanan").style.display = "none";
+
+      try {
+        const res = await callGAS({ action: "getRekapBulanan", token: sessionToken, bulan, tahun });
+        if (res.status === "unauthorized") {
+          prosesLogout();
+          tampilAlert("loginAlert", res.message);
+          return;
+        }
+        if (res.status !== "success") {
+          tampilAlert("alertBulanan", res.message || "Gagal memuat rekap bulanan.");
+          return;
+        }
+
+        dataBulananCache = res.rows || [];
+        document.getElementById("bPegawai").textContent = res.summary.totalPegawai;
+        document.getElementById("bHadir").textContent = res.summary.totalHadir;
+        document.getElementById("bTelat").textContent = res.summary.terlambat;
+        document.getElementById("bDinas").textContent = res.summary.dinasLuar;
+        document.getElementById("bIzin").textContent = res.summary.izinSakit;
+        document.getElementById("metaBulan").textContent = `Periode: ${res.namaBulan} ${res.tahun}`;
+        document.getElementById("metaUpdateBulanan").textContent = `Diperbarui: ${res.updatedAt}`;
+        document.getElementById("subJudulCetakBulanan").textContent = `Bulan: ${res.namaBulan} ${res.tahun}`;
+
+        renderTabelBulanan();
+      } catch (err) {
+        tampilAlert("alertBulanan", "Gagal terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Tampilkan Data";
+      }
+    }
+
+    function renderTabelBulanan() {
+      const q = document.getElementById("cariBulanan").value.trim().toLowerCase();
+      const tbody = document.getElementById("tbodyBulanan");
+      const tfoot = document.getElementById("tfootBulanan");
+
+      const filtered = dataBulananCache.filter(r =>
+        !q ||
+        r.nama.toLowerCase().includes(q) ||
+        r.id.toLowerCase().includes(q) ||
+        r.jabatan.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-row">Tidak ada data pegawai yang cocok.</td></tr>';
+        tfoot.style.display = "none";
+        return;
+      }
+
+      let sHadir = 0, sTepat = 0, sTelat = 0, sDinas = 0, sIzin = 0, sPulang = 0;
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        sHadir += r.totalHadir;
+        sTepat += r.tepatWaktu;
+        sTelat += r.terlambat;
+        sDinas += r.dinasLuar;
+        sIzin += r.izinSakit;
+        sPulang += r.totalPulang;
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-center">${escapeHtml(r.id)}</td>
+            <td>${escapeHtml(r.nama)}</td>
+            <td>${escapeHtml(r.jabatan)}</td>
+            <td class="text-center"><strong>${r.totalHadir}</strong></td>
+            <td class="text-center">${r.tepatWaktu}</td>
+            <td class="text-center">${r.terlambat}</td>
+            <td class="text-center">${r.dinasLuar}</td>
+            <td class="text-center">${r.izinSakit}</td>
+            <td class="text-center">${r.totalPulang}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("ftHadir").textContent = sHadir;
+      document.getElementById("ftTepat").textContent = sTepat;
+      document.getElementById("ftTelat").textContent = sTelat;
+      document.getElementById("ftDinas").textContent = sDinas;
+      document.getElementById("ftIzin").textContent = sIzin;
+      document.getElementById("ftPulang").textContent = sPulang;
+      tfoot.style.display = "";
+    }
+
+    function cetakPDF(jenis) {
+      const targetId = jenis === "harian" ? "tabHarian" : "tabBulanan";
+      const titleId = jenis === "harian" ? "judulCetakHarian" : "judulCetakBulanan";
+      const target = document.getElementById(targetId);
+      const titleEl = document.getElementById(titleId);
+
+      // Pastikan judul cetak tampil saat dialog PDF dibuka
+      target.classList.add("printing");
+      titleEl.style.display = "block";
+      window.print();
+
+      // Kembalikan tampilan normal setelah selesai
+      setTimeout(() => {
+        target.classList.remove("printing");
+        titleEl.style.display = "none";
+      }, 300);
+    }
+
+    // Inisialisasi saat halaman dimuat
+    initDefaultDates();
+    if (sessionToken && sessionUser) {
+      bukaDashboard();
+    }
+  </script>
+</body>
+</html>
