@@ -1,0 +1,70 @@
+{
+  "id": "./index.html",
+  "name": "E-Presensi Internal SMA Negeri 2 Kampar",
+  "short_name": "E-Presensi SMAN2",
+  "description": "Aplikasi presensi internal berbasis GPS dan foto selfie untuk guru dan tenaga kependidikan SMA Negeri 2 Kampar.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1110",
+  "theme_color": "#10b981",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Presensi Pegawai",
+      "short_name": "Presensi",
+      "description": "Buka halaman absen masuk/pulang pegawai",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Portal Pimpinan",
+      "short_name": "Admin",
+      "description": "Buka dashboard rekap pimpinan & admin",
+      "url": "./admin.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

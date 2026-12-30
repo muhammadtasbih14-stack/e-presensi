@@ -358,6 +358,12 @@
       .ttd-space { height: 58px; }
     }
   </style>
+  <meta name="theme-color" content="#0b1110" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="E-Presensi SMAN2" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
 </head>
 <body>
   <!-- ================= HALAMAN LOGIN ================= -->
@@ -975,6 +981,15 @@
     initDefaultDates();
     if (sessionToken && sessionUser) {
       bukaDashboard();
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW gagal didaftarkan:', err);
+        });
+      });
     }
   </script>
 </body>
